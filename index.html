@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mitti Mitra Robot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(180deg, #1a1f3a 0%, #2d3561 50%, #1e243e 100%);
+            min-height: 100vh;
+            color: #c9d1d9;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .glass {
+            background: rgba(30, 36, 62, 0.6);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            padding-top: 10px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 6px;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: rgba(201, 209, 217, 0.6);
+            font-size: 14px;
+        }
+
+        .language-selector {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: rgba(30, 36, 62, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: #c9d1d9;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .status-bar {
+            padding: 14px 18px;
+            border-radius: 15px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+            box-shadow: 0 0 12px #4ade80;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .region-selector-container {
+            margin-bottom: 12px;
+        }
+
+        .region-selector {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(30, 36, 62, 0.7);
+            backdrop-filter: blur(20px);
+            color: #c9d1d9;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .region-selector option {
+            background: #2d3561;
+            color: #ffffff;
+        }
+
+        .weather-scroll-container {
+            margin-bottom: 20px;
+        }
+
+        .weather-scroll {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            scroll-behavior: smooth;
+        }
+
+        .weather-scroll::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .weather-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+        }
+
+        .weather-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+        }
+
+        .weather-card {
+            min-width: 170px;
+            padding: 18px;
+            border-radius: 14px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .weather-city {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .weather-temp {
+            font-size: 38px;
+            font-weight: bold;
+            color: #4ade80;
+            margin: 8px 0;
+        }
+
+        .weather-condition {
+            font-size: 13px;
+            color: rgba(201, 209, 217, 0.6);
+            margin-bottom: 10px;
+        }
+
+        .weather-details {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 12px;
+            color: rgba(201, 209, 217, 0.6);
+        }
+
+        .sensor-section {
+            margin-bottom: 20px;
+        }
+
+        .sensor-card {
+            padding: 20px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+        }
+
+        .sensor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .sensor-name {
+            font-size: 14px;
+            color: rgba(201, 209, 217, 0.7);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sensor-badge {
+            padding: 5px 12px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-optimal {
+            background: rgba(74, 222, 128, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .badge-warning {
+            background: rgba(251, 146, 60, 0.15);
+            color: #fb923c;
+            border: 1px solid rgba(251, 146, 60, 0.3);
+        }
+
+        .badge-critical {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .sensor-value {
+            font-size: 42px;
+            font-weight: bold;
+            color: #ffffff;
+            margin: 10px 0;
+        }
+
+        .sensor-range {
+            font-size: 12px;
+            color: rgba(201, 209, 217, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-optimal { background: linear-gradient(90deg, #4ade80, #22d3ee); }
+        .progress-warning { background: linear-gradient(90deg, #fb923c, #f59e0b); }
+        .progress-critical { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+        .recommendations-section {
+            margin-bottom: 20px;
+        }
+
+        .recommendation-card {
+            padding: 16px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+        }
+
+        .recommendation-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .recommendation-action {
+            font-size: 13px;
+            color: rgba(201, 209, 217, 0.6);
+            margin-left: 16px;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4ade80 0%, #22d3ee 100%);
+            color: #1a1f3a;
+        }
+
+        .btn-secondary {
+            background: rgba(30, 36, 62, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #c9d1d9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: rgba(201, 209, 217, 0.5);
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .language-selector {
+                position: static;
+                margin: 0 auto 15px;
+                display: block;
+                width: fit-content;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <select class="language-selector" id="langSelect">
+                <option value="en">English</option>
+                <option value="hi">हिंदी</option>
+                <option value="ta">தமிழ்</option>
+                <option value="te">తెలుగు</option>
+                <option value="mr">मराठी</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="bn">বাংলা</option>
+                <option value="gu">ગુજરાતી</option>
+                <option value="pa">ਪੰਜਾਬੀ</option>
+                <option value="ml">മലയാളം</option>
+                <option value="or">ଓଡ଼ିଆ</option>
+            </select>
+            <h1 id="title">Mitti Mitra Robot</h1>
+            <p class="subtitle" id="sub">Smart Farming Assistant</p>
+        </div>
+
+        <div class="status-bar glass">
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span id="status">Connected</span>
+            </div>
+            <div style="font-size: 12px;" id="time">2 min ago</div>
+        </div>
+
+        <div class="weather-scroll-container">
+            <h3 class="section-title" id="wtitle">🌦️ Weather Forecast</h3>
+            
+            <div class="region-selector-container">
+                <select class="region-selector glass" id="regionSelect">
+                    <optgroup label="Chandigarh Tricity">
+                        <option value="30.3919,76.6241">Panchkula, Haryana</option>
+                        <option value="30.7333,76.7794">Chandigarh</option>
+                        <option value="30.8498,76.8303">Mohali, Punjab</option>
+                    </optgroup>
+                    <optgroup label="Haryana">
+                        <option value="28.4595,77.0266">Gurugram</option>
+                        <option value="28.7041,77.1025">Faridabad</option>
+                        <option value="30.1575,77.2840">Ambala</option>
+                        <option value="29.3803,76.9694">Karnal</option>
+                        <option value="28.9931,76.8672">Panipat</option>
+                    </optgroup>
+                    <optgroup label="Punjab">
+                        <option value="30.9010,75.8573">Ludhiana</option>
+                        <option value="31.6340,74.8723">Amritsar</option>
+                        <option value="31.3260,75.5762">Jalandhar</option>
+                        <option value="30.7046,76.7179">Patiala</option>
+                    </optgroup>
+                    <optgroup label="Delhi NCR">
+                        <option value="28.6139,77.2090">Delhi</option>
+                        <option value="28.6692,77.4538">Noida</option>
+                        <option value="28.6304,77.3768">Ghaziabad</option>
+                    </optgroup>
+                    <optgroup label="Major Cities">
+                        <option value="19.0760,72.8777">Mumbai</option>
+                        <option value="12.9716,77.5946">Bangalore</option>
+                        <option value="13.0827,80.2707">Chennai</option>
+                        <option value="22.5726,88.3639">Kolkata</option>
+                        <option value="17.3850,78.4867">Hyderabad</option>
+                        <option value="18.5204,73.8567">Pune</option>
+                        <option value="23.0225,72.5714">Ahmedabad</option>
+                        <option value="26.9124,75.7873">Jaipur</option>
+                    </optgroup>
+                </select>
+            </div>
+            
+            <div class="weather-scroll" id="weatherBox">
+                <div class="loading">Loading weather...</div>
+            </div>
+        </div>
+
+        <div class="sensor-section">
+            <h3 class="section-title" id="stitle">📊 Sensor Readings</h3>
+            
+            <div class="sensor-card glass">
+                <div class="sensor-header">
+                    <div class="sensor-name"><span>🌡️</span> <span id="ph">pH Level</span></div>
+                    <span class="sensor-badge badge-optimal"><span id="opt">Optimal</span></span>
+                </div>
+                <div class="sensor-value">6.5</div>
+                <div class="sensor-range"><span id="r1">Range:</span> 6.0-7.5</div>
+                <div class="progress-bar">
+                    <div class="progress-fill progress-optimal" style="width: 87%;"></div>
+                </div>
+            </div>
+
+            <div class="sensor-card glass">
+                <div class="sensor-header">
+                    <div class="sensor-name"><span>💧</span> <span id="moist">Moisture</span></div>
+                    <span class="sensor-badge badge-warning"><span id="low">Low</span></span>
+                </div>
+                <div class="sensor-value">45%</div>
+                <div class="sensor-range"><span id="r2">Range:</span> 60-80% optimal</div>
+                <div class="progress-bar">
+                    <div class="progress-fill progress-warning" style="width: 45%;"></div>
+                </div>
+            </div>
+
+            <div class="sensor-card glass">
+                <div class="sensor-header">
+                    <div class="sensor-name"><span>🌱</span> <span id="nitro">Nitrogen</span></div>
+                    <span class="sensor-badge badge-critical"><span id="crit">Critical</span></span>
+                </div>
+                <div class="sensor-value" id="lval">Low</div>
+                <div class="sensor-range">Green Index: 95/255</div>
+                <div class="progress-bar">
+                    <div class="progress-fill progress-critical" style="width: 30%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="recommendations-section">
+            <h3 class="section-title" id="rtitle">💡 Recommendations</h3>
+            
+            <div class="recommendation-card glass">
+                <div class="recommendation-title">⚠️ <span id="rec1">Soil is dry</span></div>
+                <span class="recommendation-action">→ <span id="rec1a">Water immediately</span></span>
+                <span class="recommendation-action">→ <span id="rec1b">Apply mulch layer</span></span>
+            </div>
+
+            <div class="recommendation-card glass">
+                <div class="recommendation-title">🔴 <span id="rec2">Nitrogen deficiency</span></div>
+                <span class="recommendation-action">→ <span id="rec2a">Add Neem Cake: 50g/plant</span></span>
+                <span class="recommendation-action">→ <span id="rec2b">Or Vermicompost: 200g</span></span>
+            </div>
+
+            <div class="recommendation-card glass">
+                <div class="recommendation-title">✅ <span id="rec3">pH is optimal</span></div>
+                <span class="recommendation-action">→ <span id="rec3a">No action needed</span></span>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="refresh()">
+                🔄 <span id="rbtn">Refresh</span>
+            </button>
+            <button class="btn btn-secondary" onclick="history()">
+                📊 <span id="hbtn">History</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const lang = {
+            en: {title:'Mitti Mitra Robot',sub:'Smart Farming Assistant',status:'Connected',wtitle:'🌦️ Weather Forecast',stitle:'📊 Sensor Readings',rtitle:'💡 Recommendations',ph:'pH Level',moist:'Moisture',nitro:'Nitrogen',opt:'Optimal',low:'Low',crit:'Critical',lval:'Low',r1:'Range:',r2:'Range:',rbtn:'Refresh',hbtn:'History',rec1:'Soil is dry',rec1a:'→ Water immediately',rec1b:'→ Apply mulch layer',rec2:'Nitrogen deficiency',rec2a:'→ Add Neem Cake: 50g/plant',rec2b:'→ Or Vermicompost: 200g',rec3:'pH is optimal',rec3a:'→ No action needed'},
+            hi: {title:'मिट्टी मित्र रोबोट',sub:'स्मार्ट खेती सहायक',status:'जुड़ा',wtitle:'🌦️ मौसम',stitle:'📊 सेंसर',rtitle:'💡 सिफारिशें',ph:'पीएच',moist:'नमी',nitro:'नाइट्रोजन',opt:'बढ़िया',low:'कम',crit:'गंभीर',lval:'कम',r1:'सीमा:',r2:'सीमा:',rbtn:'रीफ्रेश',hbtn:'इतिहास',rec1:'मिट्टी सूखी है',rec1a:'→ तुरंत पानी दें',rec1b:'→ गीली घास लगाएं',rec2:'नाइट्रोजन की कमी',rec2a:'→ नीम खली 50g डालें',rec2b:'→ या वर्मीकम्पोस्ट 200g',rec3:'पीएच ठीक है',rec3a:'→ कोई कार्रवाई नहीं'},
+            ta: {title:'மிட்டி மித்ரா',sub:'விவசாய உதவி',status:'இணைப்பு',wtitle:'🌦️ வானிலை',stitle:'📊 சென்சார்',rtitle:'💡 பரிந்துரைகள்',ph:'pH',moist:'ஈரம்',nitro:'நைட்ரஜன்',opt:'நல்லது',low:'குறைவு',crit:'அவசரம்',lval:'குறைவு',r1:'வரம்பு:',r2:'வரம்பு:',rbtn:'புதுப்பி',hbtn:'வரலாறு',rec1:'மண்건조',rec1a:'→ உடனடியாக நீர் பாய்ச்சவும்',rec1b:'→ சறுக்கு போடவும்',rec2:'நைட்ரஜன் குறைபாடு',rec2a:'→ நீம் புண்ணாக்கு 50g',rec2b:'→ அல்லது பூச்சி உரம் 200g',rec3:'pH சரியாக உள்ளது',rec3a:'→ நடவடிக்கை தேவையில்லை'},
+            te: {title:'మిట్టి మిత్ర',sub:'వ్యవసాయ సహాయక',status:'కనెక్ట్',wtitle:'🌦️ వాతావరణం',stitle:'📊 సెన్సార్',rtitle:'💡 సూచనలు',ph:'pH',moist:'తేమ',nitro:'నైట్రోజన్',opt:'మంచి',low:'తక్కువ',crit:'తీవ్రం',lval:'తక్కువ',r1:'పరిధి:',r2:'పరిధి:',rbtn:'రిఫ్రెష్',hbtn:'చరిత్ర',rec1:'మట్టి건조',rec1a:'→ వెంటనే నీళ్లు పోయండి',rec1b:'→ మల్చ్ పెట్టండి',rec2:'నైట్రోజన్ కూర్పు',rec2a:'→ నీమ్ కేక్ 50g',rec2b:'→ లేదా వర్మీకంపోస్ట్ 200g',rec3:'pH సరిగ్గా ఉంది',rec3a:'→ చర్య అవసరం లేదు'},
+            mr: {title:'मिट्टी मित्र',sub:'शेती मदत',status:'जोडले',wtitle:'🌦️ हवामान',stitle:'📊 सेन्सर',rtitle:'💡 सूचना',ph:'pH',moist:'ओलावा',nitro:'नायट्रोजन',opt:'चांगले',low:'कमी',crit:'गंभीर',lval:'कमी',r1:'श्रेणी:',r2:'श्रेणी:',rbtn:'रीफ्रेश',hbtn:'इतिहास',rec1:'मिट्टी कोरडी आहे',rec1a:'→ लगेच पाणी द्या',rec1b:'→ मल्च लावा',rec2:'नायट्रोजन कमी',rec2a:'→ नीम केक 50g',rec2b:'→ किंवा व्हर्मीकम्पोस्ट 200g',rec3:'pH ठीक आहे',rec3a:'→ कार्य करण्याची गरज नाही'},
+            kn: {title:'ಮಿಟ್ಟಿ ಮಿತ್ರ',sub:'ಕೃಷಿ ಸಹಾಯಕ',status:'ಸಂಪರ್ಕ',wtitle:'🌦️ ಹವಾಮಾನ',stitle:'📊 ಸೆನ್ಸಾರ್',rtitle:'💡 ಸೂಚನೆಗಳು',ph:'pH',moist:'ತೇವಾಂಶ',nitro:'ನೈಟ್ರೋಜನ್',opt:'ಉತ್ತಮ',low:'ಕಡಿಮೆ',crit:'ತೀವ್ರ',lval:'ಕಡಿಮೆ',r1:'ವ್ಯಾಪ್ತಿ:',r2:'ವ್ಯಾಪ್ತಿ:',rbtn:'ರಿಫ್ರೆಶ್',hbtn:'ಇತಿಹಾಸ',rec1:'ಮಣ್ಣು ಒಣಗಿದೆ',rec1a:'→ ತಕ್ಷಣ ನೀರು ಹಾಕಿ',rec1b:'→ ಮಲ್ಚ್ ಹಾಕಿ',rec2:'ನೈಟ್ರೋಜನ್ ಕೊರತೆ',rec2a:'→ ನೀಮ್ ಕೇಕ್ 50g',rec2b:'→ ಅಥವಾ ವರ್ಮಿಕಂಪೋಸ್ಟ್ 200g',rec3:'pH ಸರಿಯಾಗಿದೆ',rec3a:'→ ಯಾವುದೇ ಕ್ರಮ ಬೇಕಾಗಿಲ್ಲ'},
+            bn: {title:'মিট্টি মিত্র',sub:'কৃষি সাহায্য',status:'সংযুক্ত',wtitle:'🌦️ আবহাওয়া',stitle:'📊 সেন্সর',rtitle:'💡 পরামর্শ',ph:'pH',moist:'আর্দ্রতা',nitro:'নাইট্রোজেন',opt:'ভাল',low:'কম',crit:'জরুরি',lval:'কম',r1:'সীমা:',r2:'সীমা:',rbtn:'রিফ্রেশ',hbtn:'ইতিহাস',rec1:'মাটি শুষ্ক',rec1a:'→ এখনই জল দিন',rec1b:'→ সার দিন',rec2:'নাইট্রোজেন ঘাটতি',rec2a:'→ নিম খৈল 50g',rec2b:'→ বা ভার্মিকম্পোস্ট 200g',rec3:'pH সঠিক',rec3a:'→ কোনো ব্যবস্থা প্রয়োজন নেই'},
+            gu: {title:'મિટ્ટી મિત્ર',sub:'ખેતી મદદ',status:'જોડાયું',wtitle:'🌦️ હવામાન',stitle:'📊 સેન્સર',rtitle:'💡 સલાહ',ph:'pH',moist:'ભેજ',nitro:'નાઈટ્રોજન',opt:'સારું',low:'ઓછું',crit:'ગંભીર',lval:'ઓછું',r1:'શ્રેણી:',r2:'શ્રેણી:',rbtn:'રિફ્રેશ',hbtn:'ઇતિહાસ',rec1:'માટી건조',rec1a:'→ તરત જ પાણી આપો',rec1b:'→ અછાર પોતાર કરો',rec2:'નાઈટ્રોજન ઘટ',rec2a:'→ નીમ કેક 50g',rec2b:'→ અથવા વર્મીકમ્પોસ્ટ 200g',rec3:'pH સારું છે',rec3a:'→ કોઈ પગલાં આવશ્યક નથી'},
+            pa: {title:'ਮਿੱਟੀ ਮਿੱਤਰ',sub:'ਖੇਤੀ ਸਹਾਇਕ',status:'ਜੁੜਿਆ',wtitle:'🌦️ ਮੌਸਮ',stitle:'📊 ਸੈਂਸਰ',rtitle:'💡 ਸਲਾਹ',ph:'pH',moist:'ਨਮੀ',nitro:'ਨਾਈਟ੍ਰੋਜਨ',opt:'ਵਧੀਆ',low:'ਘੱਟ',crit:'ਗੰਭੀਰ',lval:'ਘੱਟ',r1:'ਰੇਂਜ:',r2:'ਰੇਂਜ:',rbtn:'ਤਾਜ਼ਾ',hbtn:'ਇਤਿਹਾਸ',rec1:'ਮਿੱਟੀ ਖੁਸ਼ਕ',rec1a:'→ ਫੌਰਨ ਪਾਣੀ ਦਿਓ',rec1b:'→ ਮਲਚ ਲਾਓ',rec2:'ਨਾਈਟ੍ਰੋਜਨ ਘਾਟ',rec2a:'→ ਨੀਮ ਕੇਕ 50g',rec2b:'→ ਜ ਵਰਮੀਕਮਪੋਸਟ 200g',rec3:'pH ਠੀਕ ਹੈ',rec3a:'→ ਕੋਈ ਕਾਰ ਵਾਈ ਨਹੀਂ'},
+            ml: {title:'മിട്ടി മിത്ര',sub:'കൃഷി സഹായി',status:'കണക്റ്റഡ്',wtitle:'🌦️ കാലാവസ്ഥ',stitle:'📊 സെൻസർ',rtitle:'💡 നിർദ്ദേശം',ph:'pH',moist:'ഈർപ്പം',nitro:'നൈട്രജൻ',opt:'നല്ലത്',low:'കുറവ്',crit:'ഗുരുതരം',lval:'കുറവ്',r1:'പരിധി:',r2:'പരിധി:',rbtn:'റിഫ്രഷ്',hbtn:'ചരിത്രം',rec1:'മണ്ണ് കാടികിട്ടിരിക്കുന്നു',rec1a:'→ ഉടനെ വെള്ളം ഒഴിക്കുക',rec1b:'→ മൽച്ച് ചേർക്കുക',rec2:'നൈട്രജൻ കുറവ്',rec2a:'→ നീം കേക് 50g',rec2b:'→ അല്ലെങ്കിൽ വെർമിക്കൊമ്പോസ്റ്റ് 200g',rec3:'pH സരിയാണ്',rec3a:'→ ഒരു നടപടിയും ആവശ്യമില്ല'},
+            or: {title:'ମିଟି ମିତ୍ର',sub:'କୃଷି ସହାୟକ',status:'ସଂଯୁକ୍ତ',wtitle:'🌦️ ପାଣିପାଗ',stitle:'📊 ସେନ୍ସର',rtitle:'💡 ପରାମର୍ଶ',ph:'pH',moist:'ଆର୍ଦ୍ରତା',nitro:'ନାଇଟ୍ରୋଜେନ',opt:'ଉତ୍ତମ',low:'କମ୍',crit:'ଗୁରୁତର',lval:'କମ୍',r1:'ସୀମା:',r2:'ସୀମା:',rbtn:'ରିଫ୍ରେଶ',hbtn:'ଇତିହାସ',rec1:'ମାଟି ଶୁଷ୍କ',rec1a:'→ ତଥକ୍ଷଣାତ ଜଳ ଦିଅନ୍ତୁ',rec1b:'→ ମଲ୍ଚ ଦିଅନ୍ତୁ',rec2:'ନାଇଟ୍ରୋଜେନ ଅଭାବ',rec2a:'→ ନିମ କେକ 50g',rec2b:'→ କିମ୍ବା ଭର୍ମିକମ୍ପୋଷ୍ଟ 200g',rec3:'pH ଠିକ ଅଛି',rec3a:'→ କୌଣସି ପଦକ୍ଷେପ ଆବଶ୍ୟକ ନାହିଁ'}
+        };
+
+        async function getWeather(lat, lon) {
+            try {
+                const res = await fetch(
+                    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode&timezone=Asia/Kolkata&forecast_days=7`,
+                    { mode: 'cors' }
+                );
+                if (!res.ok) throw new Error('API error');
+                return await res.json();
+            } catch(e) {
+                console.error('Weather error:', e);
+                return null;
+            }
+        }
+
+        function getWeatherIcon(code) {
+            if (code === 0 || code === 1) return '☀️';
+            if (code === 2 || code === 3) return '⛅';
+            if (code === 45 || code === 48) return '🌫️';
+            if (code >= 51 && code <= 67) return '🌧️';
+            if (code >= 71 && code <= 77) return '❄️';
+            if (code >= 80 && code <= 82) return '🌧️';
+            if (code >= 85 && code <= 86) return '🌨️';
+            if (code >= 95) return '⛈️';
+            return '🌤️';
+        }
+
+        async function loadWeather() {
+            const box = document.getElementById('weatherBox');
+            const coords = document.getElementById('regionSelect').value.split(',');
+            const lat = parseFloat(coords[0]);
+            const lon = parseFloat(coords[1]);
+            
+            box.innerHTML = '<div class="loading">Loading weather...</div>';
+            
+            const data = await getWeather(lat, lon);
+            
+            if (!data) {
+                box.innerHTML = '<div class="loading">Weather unavailable</div>';
+                return;
+            }
+
+            box.innerHTML = '';
+            const daily = data.daily;
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const today = new Date().getDay();
+
+            for (let i = 0; i < 7; i++) {
+                const dayIndex = (today + i) % 7;
+                const dayName = i === 0 ? 'Today' : days[dayIndex];
+                const maxTemp = Math.round(daily.temperature_2m_max[i]);
+                const minTemp = Math.round(daily.temperature_2m_min[i]);
+                const code = daily.weathercode[i];
+
+                const card = document.createElement('div');
+                card.className = 'weather-card glass';
+                card.innerHTML = `
+                    <div class="weather-city" style="margin-bottom: 12px;">${dayName}</div>
+                    <div style="font-size: 32px; margin: 8px 0;">${getWeatherIcon(code)}</div>
+                    <div class="weather-temp">${maxTemp}°</div>
+                    <div style="font-size: 12px; color: rgba(201, 209, 217, 0.6); margin-bottom: 8px;">${minTemp}°</div>
+                    <div class="weather-condition">${data.daily.weathercode[i] ? 'Fair' : 'Clear'}</div>
+                    ${data.daily.precipitation_probability_max[i] > 30 ? `<div style="color: #22d3ee; font-size: 11px; margin-top: 5px;">💧 ${data.daily.precipitation_probability_max[i]}%</div>` : ''}
+                `;
+                box.appendChild(card);
+            }
+        }
+
+        function changeLang() {
+            const l = document.getElementById('langSelect').value;
+            const t = lang[l];
+            Object.keys(t).forEach(k => {
+                const el = document.getElementById(k);
+                if(el) el.textContent = t[k];
+            });
+        }
+
+        function refresh() {
+            loadWeather();
+        }
+
+        function history() {
+            alert('📊 Opening history...');
+        }
+
+        document.getElementById('langSelect').addEventListener('change', changeLang);
+        document.getElementById('regionSelect').addEventListener('change', loadWeather);
+
+        loadWeather();
+
+        setInterval(() => {
+            const m = Math.floor(Math.random() * 5) + 1;
+            document.getElementById('time').textContent = `${m} min ago`;
+        }, 60000);
+    </script>
+</body>
+</html>
